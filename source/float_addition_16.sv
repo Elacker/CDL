@@ -39,13 +39,14 @@ assign out = fout;
 
 logic[31:0] sum;
 /*verilator lint_off UNUSEDSIGNAL*/
-logic[31:0] mid_exponent, mid_calculation_1, temp2, temp3;
+logic[31:0] mid_exponent, mid_calculation_1, temp2, temp3, exp_mantissa;
 /*verilator lint_on UNUSEDSIGNAL*/
 logic[31:0] mid_mantissa;
 logic[4:0] first_exp, shift, temp1;
 // TODO: CHECK IF ADDITION IS OUT OF BOUNDS,, ACOUNT FOR IF ADDITION RESULTS IN INCREASE OF EXPONENT
 always_comb begin
     mid_mantissa = 0;
+    exp_mantissa=0;
     mid_calculation_1 =0;
     first_exp =0;
     mid_exponent =0;
@@ -140,30 +141,53 @@ always_comb begin
                          fout.mantissa = mid_mantissa[9:0];
                     end
                     else begin
-                        fout.exponent = fout.exponent -shift;
+                        fout.exponent = fout.exponent -shift-1;
                         mid_mantissa = {22'b0,10'(mid_mantissa[9:0] << shift)};
                         fout.mantissa = mid_mantissa[9:0];
                     end
                 end else begin
                 if({22'b0,f2.mantissa} > mid_mantissa)begin 
+                    // subtract raw mantissa
                     fout.exponent = fout.exponent - 1;
                     // subtracted number 
-                    mid_calculation_1  =  {22'(22'b1 << (fout.exponent - f2.exponent)),10'b0} - (({22'b0,f2.mantissa }-mid_mantissa) >>  {27'b0, f1.exponent-f2.exponent});
+                    // example 2.1-1.9
+                    // because 2,1, 1^0 0{10}, - the difference in mantissa in their respective basis
+
+                    // respect  to smallest basis
+                    mid_calculation_1  =  {22'(22'b1 << {17'b0,fout.exponent - f2.exponent}),10'b0} 
+                                         -((32'(f2.mantissa) -mid_mantissa) );
+                    // calculation in 
+                    
+
                     // mid_exponent
                     // when I carry it down the decimal system will look like this:
-                    //  
-                    // grab the first one
+                    // THIS IS WRONG
                     for(int i = 0; i <16;i++)begin 
-                        // [16:10]
-                        if(mid_calculation_1[i+10] ==1) begin 
+                        if(mid_calculation_1[i] ==1) begin 
                             mid_exponent= i;
                         end
                     end
-                    fout.exponent = mid_exponent[4:0];
-                    fout.mantissa = mid_calculation_1[9:0];
+
+                    // right now it's centered around hte lower exponent, 
+                    // if the mantissa equals the lower exponent, then just grab lower 10 bits, otherwise, shift around
+                    fout.exponent = f2.exponent + (mid_exponent[4:0]- 5'd10);
+                    
+                    fout.mantissa = 10'(mid_calculation_1 >> (fout.exponent -f2.exponent));
                 end else begin 
+                     // the larger number's mantissa is larger
                     // fout.exponent = mid_exponent[4:0];
-                    fout.mantissa = mid_mantissa[9:0] -f2.mantissa;
+                    // mid_mantissa = mid_mantissa -32'(f1.mantissa);
+                    exp_mantissa  = 32'b1_00000_00000  ; //curently in the f2 basis
+                    // 32'd_s10000_00000 << (f1.exponent-f2.exponent-1) is the base adjusted lower exponent's contribution to the mantissa
+                    if (mid_mantissa >= exp_mantissa) begin 
+                        // the highest exponent stays the same because it doesn't bring it down a place
+                        fout.mantissa = 10'((mid_mantissa-exp_mantissa) >> (f1.exponent-f2.exponent)); //convert back to higher-order basis
+                    end else begin 
+                        
+                        fout.mantissa=10'((32'b1_00000_00000 << (f1.exponent-f2.exponent-1)) -(exp_mantissa-mid_mantissa)) >>(f1.exponent-f2.exponent); //10'(((32'b1_00000_00000 << (f2.exponent-f1.exponent)) - (exp_mantissa-mid_mantissa) )>>(f1.exponent-f2.exponent)); //remainder
+                        fout.exponent = fout.exponent -1;
+                      end
+ 
                 end
                 end
 
@@ -181,7 +205,7 @@ always_comb begin
                 mid_mantissa = 32'(f2.mantissa) << {27'b0, f2.exponent-f1.exponent};
                 // BIG PROBLEM
                 fout.exponent = f2.exponent;
-                if(f1.exponent==f2.exponent) begin 
+                if(f1.exponent==f2.exponent) begin  //DONE
                     // sort of a shortcut but works i think
                     // 2^n + (frac_1)*2^n-2^n-(frac_2)*2^n
                     // (frac_1)*2^n-(frac_2)*2^n = 
@@ -208,30 +232,52 @@ always_comb begin
                      fout.mantissa = mid_mantissa[9:0];
                 end else begin
                 if({22'b0,f1.mantissa} > mid_mantissa)begin 
+                    // subtract raw mantissa
                     fout.exponent = fout.exponent - 1;
                     // subtracted number 
                     // example 2.1-1.9
                     // because 2,1, 1^0 0{10}, - the difference in mantissa in their respective basis
-                    mid_calculation_1  =  {22'(22'b1 << {17'b0,fout.exponent - f1.exponent}),10'b0} -((32'(f1.mantissa) -mid_mantissa) >> {27'b0, f2.exponent-f1.exponent});
+
+                    // respect  to smallest basis
+                    mid_calculation_1  =  {22'(22'b1 << {17'b0,fout.exponent - f1.exponent}),10'b0} 
+                                         -((32'(f1.mantissa) -mid_mantissa) );
+                    // calculation in 
+                    
+
                     // mid_exponent
                     // when I carry it down the decimal system will look like this:
                     // THIS IS WRONG
                     for(int i = 0; i <16;i++)begin 
-                        if(mid_calculation_1[i+10] ==1) begin 
+                        if(mid_calculation_1[i] ==1) begin 
                             mid_exponent= i;
                         end
                     end
 
+                    // right now it's centered around hte lower exponent, 
+                    // if the mantissa equals the lower exponent, then just grab lower 10 bits, otherwise, shift around
+                    fout.exponent = f1.exponent + (mid_exponent[4:0]- 5'd10);
+                    if(fout.exponent > f1.exponent)
+                       fout.mantissa = 10'(mid_calculation_1 >> (fout.exponent -f1.exponent));
+                    else
+                       fout.mantissa = 10'(mid_calculation_1 << (f1.exponent -fout.exponent));
                     
-                    fout.exponent = mid_exponent[4:0];
-                    fout.mantissa = mid_calculation_1[9:0];
-                end else begin 
+                    // fout.mantissa = mid_calculation_1
+                end else begin   //DONE
+                    // the larger number's mantissa is larger
                     // fout.exponent = mid_exponent[4:0];
-                    fout.mantissa = mid_mantissa[9:0] -f1.mantissa;
+                    // mid_mantissa = mid_mantissa -32'(f1.mantissa);
+                    exp_mantissa  = 32'b1_00000_00000  ; //curently in the f2 basis
+                    // 32'd_s10000_00000 << (f1.exponent-f2.exponent-1) is the base adjusted lower exponent's contribution to the mantissa
+                    if (mid_mantissa >= exp_mantissa) begin 
+                        // the highest exponent stays the same because it doesn't bring it down a place
+                        fout.mantissa = 10'((mid_mantissa-exp_mantissa) >> (f2.exponent-f1.exponent)); //convert back to higher-order basis
+                    end else begin 
+                        
+                        fout.mantissa=10'((32'b1_00000_00000 << (f2.exponent-f1.exponent-1)) -(exp_mantissa-mid_mantissa)) >>(f2.exponent-f1.exponent); //10'(((32'b1_00000_00000 << (f2.exponent-f1.exponent)) - (exp_mantissa-mid_mantissa) )>>(f1.exponent-f2.exponent)); //remainder
+                        fout.exponent = fout.exponent -1;
+                      end
                 end
                 end
-                
-                
                 fout.sign_bit = f2.sign_bit;
             end
 

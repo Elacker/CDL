@@ -103,6 +103,47 @@ module tb_float_addition_16
         in2.mantissa = 10'd282;
         in2.sign_bit = 0;
         #10ns;
+          // 2.4+2.6 = 5
+        in1.exponent  =1;
+        in1.mantissa = 10'd204;
+        in1.sign_bit = 0;
+        in2.exponent  = 1;
+        in2.mantissa = 10'd307;
+        in2.sign_bit = 0;
+        #10ns;
+
+          // 10.1-10.2 = -0.1
+         in1.exponent  =3;
+        in1.mantissa = 10'd269;
+        in1.sign_bit = 0;
+
+        in2.exponent  =3;
+        in2.mantissa = 10'd282;
+        in2.sign_bit = 1;
+
+        #10ns;
+         // 5.1-10.2 = -5.1
+        in1.exponent  =2;
+        in1.mantissa = 10'd283;
+        in1.sign_bit = 0;
+        // 
+        in2.exponent  = 3;
+        in2.mantissa = 10'd282; //5.1
+        in2.sign_bit = 1;
+        #10ns;
+
+         // 15-17
+        in1.exponent  =3;
+        in1.mantissa = 10'd896;
+        in1.sign_bit = 0;
+        // 
+        in2.exponent  = 4;
+        // in2.mantissa = 10'd64; //5.1
+        in2.mantissa = 10'd65; //5.1
+        in2.sign_bit = 1;
+        #10ns;
+
+        
         $finish;
     end
 endmodule
