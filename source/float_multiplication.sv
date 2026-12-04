@@ -53,13 +53,16 @@ output logic[15:0] out
             if (f1.exponent == 5'd15 && f1.mantissa == 0 || f2.exponent == 5'd5  && f2.mantissa==0) begin 
                 fout.mantissa =0;
             end
-            // NaN case (everything multiplied by NaN is NaN)
+            // nan case (everything multiplied by NaN is NaN)
             if(f1.exponent == 5'd15 && f1.mantissa != 0 || f2.exponent ==5'd15&& f2.mantissa!=0)begin 
                 fout.mantissa =1;
             end
         end
         
-        else begin 
+        else if (f1.exponent==0 || f2.exponent==0) begin
+            fout.mantissa=0;
+            fout.exponent=0;
+        end else  begin 
             
 
             sig1 = 64'({(f1.exponent != 0), f1.mantissa});
@@ -67,7 +70,7 @@ output logic[15:0] out
             prod = sig1 * sig2;
             exp_sum = 8'(f1.exponent) + 8'(f2.exponent) - 8'd15;
 
-            if (prod[21]) begin            // product >= 2.0
+            if (prod[21]) begin 
                 fout.mantissa = prod[20:11];
                 exp_sum = exp_sum + 8'd1;
             end else begin

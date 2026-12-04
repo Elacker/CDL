@@ -111,38 +111,54 @@ input logic [7:0] w [8][8]
     input logic [7:0] x [8][8], 
     input int nvec
     );
-        for (int t = 0; t < nvec + 7; t++) begin
+    load = 0;
+         for (int i = 0; i < nvec; i++) begin
             @(negedge clk);
-            load = 0;
-            inputs = 0;
-            for (int r = 0; r < 8; r++)
-                if ((t - r >= 0) && (t - r < nvec))
-                    inputs[r*8 +: 8] = x[t-r][r];
+            for (int j = 0; j < 8; j++)
+                inputs[j*8 +: 8] = x[j][7-i];
         end
         @(negedge clk);
-        inputs = 8'd0;
+        
+        inputs = 0;
     endtask
 
     logic [7:0] w [8][8];
     logic [7:0] x [8][8];
-    float_8 n1;
-    float_8 n2;
-    float_8 n3;
-    float_8 n4;
+    float_8 n0125, n025, nn2,nan, n05,nn05, n1, nn1, n2, n3, n4, n8,n16, n64;
 
 systolic_array s(.*);
 
 initial begin
+        n0125=0;
+        n025=0;
+        n05=0;
         n1=0;
         n2=0;
         n4=0;
+        n8=0;
+        n16=0;
+        n64=0;
+        nan = 0;
 
+        nan.exponent = 4'b1111;
+        nan.mantissa =1;
+        n0125.exponent = -3+BIAS;
+        n025.exponent=-2+BIAS;
+        n05.exponent=-1+BIAS;
+        nn05=n05;
+        nn05.sign_bit=1;
         n1.exponent = BIAS;
+        nn1=n1;
+        nn1.sign_bit=1;
         n2.exponent = 1+BIAS;
+        nn2=n2;
+        nn2.sign_bit=1;
         n3.exponent = 1+BIAS;
         n3.mantissa =3'd4;
         n4.exponent = 2+BIAS;
-
+        n8.exponent = 3+BIAS;
+        n16.exponent = 4+BIAS;
+        n64.exponent =6+BIAS;
 
         n_rst = 0; 
         load = 0; 
@@ -151,6 +167,41 @@ initial begin
         n_rst = 1;
 
         // logic [7:0] mem_init [8][8] = '{
+        w ='{
+            '{n1, 0, 0,  0, 0,  0, 0,  0},
+            '{0,  n1, 0,  0, 0,  0, 0,  0},
+            '{0, 0, n1,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  n1, 0,  0, 0,  0},
+            '{0, 0, 0,  0, n1,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  n1, 0,  0},
+            '{0, 0, 0,  0, 0,  0, n1,  0},
+            '{0, 0, 0,  0, 0,  0, 0, n1}
+        };
+        // w ='{
+        //     '{0, 0, 0,  0, 0,  0, 0,  0},
+        //     '{0,  0, 0,  0, 0,  0, 0,  0},
+        //     '{0, 0, 0,  0, 0,  0, 0,  0},
+        //     '{0, 0, 0,  0, 0,  0, 0,  0},
+        //     '{0, 0, 0,  0, 0,  0, 0,  0},
+        //     '{0, 0, 0,  0, 0,  0, 0,  0},
+        //     '{0, 0, 0,  0, 0,  0, 0,  0},
+        //     '{0, 0, 0,  0, 0,  0, 0, 0}
+        // };
+        x ='{
+            '{0, 0, 0,  0, 0,  0, 0,  0},
+            '{0,0, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  0, 0,  0}
+        };
+        load_weights(w);
+        run_inputs(x, 8);
+        repeat (30) @(negedge clk);   // outputs also appear skewed; check the waveform
+        
+
         w ='{
             '{n1, 0, 0,  0, 0,  0, 0,  0},
             '{0,  n1, 0,  0, 0,  0, 0,  0},
@@ -172,7 +223,7 @@ initial begin
             '{0, 0, 0,  0, 0,  0, 0,  n1}
         };
         load_weights(w);
-        run_inputs(x, 1);
+        run_inputs(x, 8);
         repeat (30) @(negedge clk);   // outputs also appear skewed; check the waveform
         
 
@@ -198,7 +249,7 @@ initial begin
             '{0, 0, 0,  0, 0,  0, 0,  n1}
         };
         load_weights(w);
-        run_inputs(x, 1);
+        run_inputs(x, 8);
         repeat (60) @(negedge clk);   // outputs also appear skewed; check the waveform
         
           // logic [7:0] mem_init [8][8] = '{
@@ -223,7 +274,32 @@ initial begin
             '{0, 0, 0,  0, 0,  0, 0,  n1}
         };
         load_weights(w);
-        run_inputs(x, 1);
+        run_inputs(x, 8);
+        repeat (30) @(negedge clk);   // outputs also appear skewed; check the waveform
+
+
+        x='{
+            '{0, 0, 0,  0, n1,  n64, n1,  n16},
+            '{0, 0, 0,  0, n2,  n64, n1,  n05},
+            '{0, 0, 0,  0, nn1,  n64, nan,  n05},
+            '{0, 0, 0,  0, n05,  n64, n1,  n05},
+            '{0, 0, 0,  0, n3,  0, n1,  n05},
+            '{0, 0, 0,  0, nn2,  0, n1,  n05},
+            '{0, 0, 0,  0, n025,  0, n1,  n05},
+            '{0, 0, 0,  0, n4,  0, n1,  n05}
+        };
+        w ='{
+            '{n1, n1, n1,  n1, n1,  n1, n1, n1},
+            '{n05, n05, n05,  n05, n05,  n05, n05,  n05},
+            '{n1,nn1, n1,  nn1, n1, nn1, n1,  nn1},
+            '{n025, n025, n025,  n025, n025,  n025, n025,  n025},
+            '{n2, nn05, 0,  0, 0,  0, 0,  0},
+            '{0, 0, 0,  0, 0,  n1, n1,  n1},
+            '{nn05, nn05, nn05,  nn05, nn05, nn05, nn05,nn05},
+            '{n0125, n025, n05,  n1, n2,  n4, n8,  n16}
+        };
+        load_weights(w);
+        run_inputs(x, 8);
         repeat (30) @(negedge clk);   // outputs also appear skewed; check the waveform
          $finish;
         

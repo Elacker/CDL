@@ -51,11 +51,13 @@ module tb_float_multiplication
     float_16 out1;
     float_multiplication fa1(.in1(in1), .in2(in2), .out(out1));
     initial begin
+
+        // 1
         // 1*1 =1, exp 1
         in1.exponent  = 0+BIAS;
         in1.mantissa = 0;
         in1.sign_bit = 0;
-        in2.exponent  = 1+BIAS;
+        in2.exponent  = -2+BIAS;
         in2.mantissa = 0;
         in2.sign_bit = 0;
         #10ns;

@@ -50,8 +50,8 @@ module tb_bias_adder
     // float_multiplication fa1(.in1(in1), .in2(in2), .out(out1));
     bias_adder ba(.x(in1), bias(in2), outputs);
     initial begin
-       
-    
+         
+         @(posedge clk);
         $finish;
     end
 endmodule

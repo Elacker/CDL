@@ -47,6 +47,8 @@ module float_conversion
   assign f8_out  = f8o;
 
   // float8 -> float16
+
+  // implement rounding
   always_comb begin
     f16o.sign_bit = f8.sign_bit;
     //nan
@@ -79,6 +81,13 @@ module float_conversion
     end else begin
       f8o.exponent = e[3:0];
       f8o.mantissa = f16.mantissa[9:7];
+      // rounding
+      if(f16.mantissa[6]) begin
+        if(f8o.mantissa == 3'b111)begin
+          f8o.exponent = f8o.exponent +1;
+        end 
+        f8o.mantissa = f8o.mantissa+1;
+      end
     end
   end
 endmodule

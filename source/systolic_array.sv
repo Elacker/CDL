@@ -81,8 +81,8 @@
 
 
 module systolic_array (
-  input  logic        clk, n_rst, load,
-  input  logic [63:0] inputs,
+  input logic clk, n_rst, load,
+  input logic [63:0] inputs,
   output logic [63:0] outputs
 );
   logic [7:0] weights[8][8];

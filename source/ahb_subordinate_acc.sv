@@ -1,63 +1,64 @@
 `timescale 1ns / 10ps
 
 module ahb_subordinate_acc (
-    input  logic        clk,
-    input  logic        n_rst,
+    input logic clk,
+    input logic n_rst,
 
-    input  logic        hsel,
-    input  logic [9:0]  haddr,
-    input  logic [1:0]  htrans,
-    input  logic [1:0]  hsize,
-    input  logic [2:0]  hburst,
-    input  logic        hwrite,
-    input  logic [63:0] hwdata,
+    input logic        hsel,
+    input logic [9:0]  haddr,
+    input logic [1:0]  htrans,
+    input logic [1:0]  hsize,
+    input logic [2:0]  hburst,
+    input logic  hwrite,
+    input logic [63:0] hwdata,
     output logic [63:0] hrdata,
-    output logic        hready,
-    output logic        hresp,
+    output logic hready,
+    output logic hresp,
 
-    input  logic        busy,
-    input  logic        inference_done,
-    input  logic        weights_done,
-    input  logic        buffer_occupancy_error,
-    input  logic        overrun_error,
-    input  logic        nan_result,
-    input  logic        inf_result,
-    output logic        start_inference,
-    output logic        load_weights,
+    input  logic busy,
+     input  logic  inference_done,
+    input  logic weights_done,
+    input  logic buffer_occupancy_error,
+    input  logic overrun_error,
+    input  logic nan_result,
+    input  logic inf_result,
+    output logic start_inference,
+    output logic load_weights,
     output logic [63:0] bias,
     output logic [2:0]  activation_mode,
 
-    output logic        write_weights,
-    output logic        write_inputs,
-    output logic        read_outputs,
+    output logic write_weights,
+    output logic write_inputs,
+    output logic read_outputs,
     output logic [63:0] write_data,
-    input  logic        transfer_done,
-    input  logic        transfer_failed,
-    input  logic [63:0] read_data
+    input  logic transfer_done,
+    input  logic transfer_failed,
+    input  logic [63:0] read_data,
+    output logic clear_errors
 );
 
-    logic        controller_request;
-    logic        transfer_valid;
+    logic controller_request;
+    logic transfer_valid;
     logic [9:0]  haddr_reg;
-    logic        write_en, read_en;
-    logic        addr_error_reg;
-    logic        error_second, next_error_second;
-    logic        read_buffered, next_read_buffered;
-    logic        write_buffered;
+    logic write_en, read_en;
+    logic addr_error_reg;
+    logic error_second, next_error_second;
+    logic read_buffered, next_read_buffered;
+    logic write_buffered;
     logic [63:0] weight_reg, input_reg;
     logic [1:0]  control, next_control;
     logic [15:0] error_reg, next_error_reg;
-    logic        data_ready, next_data_ready;
+    logic data_ready, next_data_ready;
     logic [63:0] next_bias, next_hrdata;
     logic [2:0]  next_activation_mode;
 
-    logic        addr_error;
-    logic        accept_transfer, transfer_complete;
-    logic        memory_transfer, engine_busy;
-    logic        command_request, busy_error, local_error, transfer_error;
-    logic        clear_errors;
-    logic        memory_access, capture_write;
-    logic        buffer_read_complete;
+    logic addr_error;
+    logic accept_transfer, transfer_complete;
+    logic memory_transfer, engine_busy;
+    logic command_request, busy_error, local_error, transfer_error;
+    // logic clear_errors;
+    logic memory_access, capture_write;
+    logic buffer_read_complete;
     logic [63:0] address_read_data;
     logic [15:0] error_events;
     logic [1:0]  next_status;
@@ -66,11 +67,11 @@ module ahb_subordinate_acc (
     always_comb begin
         case (haddr)
             10'h000, 10'h008: addr_error = !hwrite || (hsize != 2'b11);
-            10'h010:          addr_error = (hsize != 2'b11);
-            10'h018:          addr_error = hwrite || (hsize != 2'b11);
-            10'h020:          addr_error = hwrite || (hsize != 2'b01);
+            10'h010: addr_error = (hsize != 2'b11);
+            10'h018: addr_error = hwrite || (hsize != 2'b11);
+            10'h020:addr_error = hwrite || (hsize != 2'b01);
             10'h022, 10'h024: addr_error = (hsize != 2'b00);
-            10'h023:          addr_error = hwrite || (hsize != 2'b00);
+            10'h023:addr_error = hwrite || (hsize != 2'b00);
             default: addr_error = 1'b1;
         endcase
     end

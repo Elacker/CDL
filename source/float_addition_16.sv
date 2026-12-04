@@ -51,9 +51,10 @@ always_comb begin
             fout.mantissa =1;
         end
 
-    end
-    
-    else begin 
+    end else if (f1.exponent==0 &&f2.exponent ==0) begin
+        fout.mantissa=0;
+        fout.exponent=0;
+    end else begin 
       if(f1.exponent >f2.exponent)begin
         big_base = f1;
         small_base = f2;
@@ -91,7 +92,20 @@ always_comb begin
 
         fout.exponent = (first_exp-5'd10)+small_base.exponent ;
         if(fout.exponent > small_base.exponent)begin 
+            // rounding
+            // get the digit before getting cutoff
+            
             fout.mantissa =10'(s3 >> (first_exp-5'd10)); 
+            if(1'(s3 >> (first_exp-5'd10-1)))begin
+
+                
+                if ((~fout.mantissa) == 0)begin
+                   fout.mantissa =0;
+                   fout.exponent = fout.exponent +1;
+                end else
+                 fout.mantissa = fout.mantissa +1;
+            end 
+            
         end else begin
             fout.mantissa =10'(s3 <<(5'd10-first_exp)); 
         end
