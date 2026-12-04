@@ -26,10 +26,11 @@ module systolic_array (
 
     end else if (load) begin
       for (int i = 0; i < 8; i++) begin
-          for (int j = 7; j > 0; j--) begin 
-             weights[i][j] <= weights[i][j-1];
-             weights[i][0] <= inputs[i*8 +: 8];
+          for (int j = 0; j < 8; j++) begin 
+             weights[i][j] <= weights[i][j+1];
+            
           end
+           weights[i][0] <= inputs[i*8 +: 8];
         end
     end
   end

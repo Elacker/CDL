@@ -92,7 +92,7 @@ module systolic_integration #(
         .output_buffer_ready,
         .array_out_valid, .array_out_data,
         .bias_data(bias),
-        .activation_mode(array_mode),
+        .activation_mode(activation_mode[1:0]),
         .error_event (buffer_error_event),
         .error_read_complete (clear_errors),
         .busy, .weight_fetch, .array_load, .load_done,
@@ -160,11 +160,9 @@ module systolic_integration #(
     always_ff @(posedge clk, negedge n_rst) begin
         if (!n_rst)
             wr_accepted <= 1'b0;
-        else if (wr_accepted)
-            wr_accepted <= 1'b0;
-        else if ((host_weight_valid && host_weight_ready) ||
-                 (host_input_valid  && host_input_ready))
-            wr_accepted <= 1'b1;
+        else begin
+            wr_accepted <= host_weight_valid&&host_weight_ready || host_input_valid && host_input_ready ;
+        end
     end
 
 
@@ -175,7 +173,7 @@ module systolic_integration #(
         if (!n_rst)
             valid_pipe <= '0;
         else
-            valid_pipe <= {valid_pipe[ARRAY_LATENCY-1:0], array_input_valid};
+            valid_pipe <= {valid_pipe[ARRAY_LATENCY-2:0], array_input_valid};
     end
     assign array_out_valid = valid_pipe[ARRAY_LATENCY-1];
 

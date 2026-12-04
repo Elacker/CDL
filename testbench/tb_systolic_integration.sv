@@ -648,9 +648,9 @@ module tb_systolic_integration();
         test_ahb();
 
         reset_dut;
-        test_zero();
+        // test_zero();
 
-        // test_identity;
+        test_identity;
         // test_activation;
         // test_piazza;
         // test_128_vectors;
