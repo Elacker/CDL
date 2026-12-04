@@ -2,8 +2,6 @@
 
 // // includse the registers;
 
-
-
 module systolic_array (
   input logic clk, n_rst, load,
   input logic [63:0] inputs,
@@ -26,8 +24,8 @@ module systolic_array (
 
     end else if (load) begin
       for (int i = 0; i < 8; i++) begin
-          for (int j = 0; j < 8; j++) begin 
-             weights[i][j] <= weights[i][j+1];
+          for (int j = 0; j <8; j++) begin 
+             weights[i][j+1] <= weights[i][j];
             
           end
            weights[i][0] <= inputs[i*8 +: 8];
@@ -36,17 +34,17 @@ module systolic_array (
   end
   generate 
     
-    for (genvar r = 0; r < 8; r++) begin : g_input
+    for (genvar r = 0; r < 8; r++) begin: g_input
         assign x_pass[r][0] = load ? 8'h00 : inputs[r*8 +: 8];
     end
 
     
   endgenerate 
   generate
-  for (genvar c = 0; c < 8; c++) begin : g_col
+  for (genvar c = 0; c < 8; c++) begin: g_col
         assign sum[0][c] = 8'h00;
-        for (genvar r = 0; r < 8; r++) begin : g_row
-        perceptron pe (  .clk, .n_rst, .x(x_pass[r][c]), .x_out(x_pass[r][c+1]), .previous_sum(sum[r][c]), 
+        for (genvar r = 0; r < 8; r++) begin: g_row
+        perceptron pe (.clk,.n_rst,.x(x_pass[r][c]), .x_out(x_pass[r][c+1]), .previous_sum(sum[r][c]), 
             .out(sum[r+1][c]), .weight(weights[r][c]), .load(load)
         );
         end

@@ -174,6 +174,8 @@ module tb_systolic_integration();
         if (failed) begin
             error_count = error_count + 1;
             $error("%s: write failed at %03h", test_case, address);
+        end else begin
+            $display("successfully wrote");
         end
     end
     endtask
