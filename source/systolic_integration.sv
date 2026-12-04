@@ -17,6 +17,7 @@ module systolic_integration #(
 );
     logic[ARRAY_LATENCY-1:0] valid_pipe;
     //ahb_subordinate
+    logic inference_done;
     logic start_inference, load_weights, clear_errors;
     logic [63:0] bias;
     logic [2:0]  activation_mode;
@@ -52,9 +53,9 @@ module systolic_integration #(
   
     ahb_subordinate_acc u_ahb (
         
-        .hburst (3'b000),            // bursts are bonus only
+        .hburst (3'b000),
         
-        .inference_done(run_done),          // one-cycle pulses, not sticky bits
+        .inference_done(inference_done), 
         .weights_done(load_done),
         .buffer_occupancy_error (error_flags_to_ahb[0]),
         .overrun_error(error_flags_to_ahb[1]),
@@ -68,11 +69,11 @@ module systolic_integration #(
         .bias, .activation_mode,
         .write_weights, .write_inputs, .read_outputs, .write_data,
         .transfer_done, .transfer_failed, .read_data,
-       .clear_errors                                // NEW output port, see notes
+       .clear_errors 
     );
 
     // error flags timing issue preventio
-    assign error_flags_to_ahb = error_flags & ~{16{clear_errors}};
+    assign error_flags_to_ahb = error_flags ;
   //  sram64 sram (
   //   .clk, .n_rst,
   //   .request_valid(req_valid), .request_write(req_write),
@@ -91,14 +92,14 @@ module systolic_integration #(
         .output_buffer_ready,
         .array_out_valid, .array_out_data,
         .bias_data(bias),
-        .activation_mode(activation_mode[1:0]),
+        .activation_mode(array_mode),
         .error_event (buffer_error_event),
         .error_read_complete (clear_errors),
         .busy, .weight_fetch, .array_load, .load_done,
         .input_rearm, .input_prime, .array_input_valid, .input_pop,
         .result_gate, .result_accept, .run_done,
         .array_data, .array_bias, .array_mode,
-        .inference_done(run_done),
+        .inference_done(inference_done),
         .weights_loaded (),
         .error_flags,
         .weight_last(),

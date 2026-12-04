@@ -6,17 +6,13 @@ filesets:
     rtl:
         files:
             - "source/data_buffer.sv"
+            - "source/sram64.sv"
         file_type: systemVerilogSource
-        depend:
-            - "u337mg032:ece337:ahb_subordinate_acc:1.0.0"
-            - "ece337:course-lib:sram1024x32_wrapper"
-            - "u337mg032:ece337:sram64:1.0.0"
 
     synth:
         depend:
             - "ece337:tech:AMI_05_LIB"
             - "u337mg032:ece337:data_buffer_syn"
-
     tb:
         files:
             - "testbench/tb_data_buffer.sv"
@@ -25,7 +21,7 @@ filesets:
         file_type: systemVerilogSource
         depend:
             - "u337mg032:ece337:questafiles"
-            - "ece337:course-lib:ahb_model"
+            - "ece337:course-lib:sram1024x32_wrapper"
 
     synfiles:
         files:
