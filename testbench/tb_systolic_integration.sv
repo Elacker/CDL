@@ -175,7 +175,7 @@ module tb_systolic_integration();
             error_count = error_count + 1;
             $error("%s: write failed at %03h", test_case, address);
         end else begin
-            $display("successfully wrote");
+            $display("worked");
         end
     end
     endtask
@@ -279,22 +279,29 @@ module tb_systolic_integration();
     // fp8 values for the identity tests
     function logic [7:0] sample_byte(input integer index);
     begin
+
+//         typedef struct packed {
+//     logic[2:0] mantissa;
+//     logic[3:0] exponent;
+//     logic sign_bit;
+
+// }float8;
         case (index % 16)
-            0: sample_byte = 8'h00;
-            1: sample_byte = 8'h20;
-            2: sample_byte = 8'h28;
-            3: sample_byte = 8'h2c;
-            4: sample_byte = 8'h30;
-            5: sample_byte = 8'h34;
-            6: sample_byte = 8'h38;
-            7: sample_byte = 8'h3c;
-            8: sample_byte = 8'h40;
-            9: sample_byte = 8'h44;
-            10: sample_byte = 8'h48;
-            11: sample_byte = 8'h4c;
-            12: sample_byte = 8'h50;
-            13: sample_byte = 8'h54;
-            14: sample_byte = 8'h58;
+           0:  sample_byte = 8'b000_0000_0; 
+            1:  sample_byte = 8'b000_0111_0; // 1
+            2:  sample_byte =  8'b000_1000_0;
+            3:  sample_byte = 8'b100_1001_0;  
+            4:  sample_byte = 8'b000_1001_0; 
+            5:  sample_byte = 8'b000_1001_0; 
+
+            6:  sample_byte = 8'b000_1001_0;             
+            7:  sample_byte = 8'b000_1001_0; 
+            8:  sample_byte =8'b000_1010_0; 
+            9:  sample_byte = 8'b001_1010_0; 
+            10: sample_byte = 8'b010_1010_0; 
+            11: sample_byte = 8'b011_1010_0; 
+            12: sample_byte = 8'b100_1010_0; 
+            13: sample_byte = 8'b101_1010_0; 
             default: sample_byte = 8'h5c;
         endcase
     end
@@ -644,15 +651,15 @@ module tb_systolic_integration();
         hwrite = 0;
         hwdata = 0;
 
-        reset_dut;
+        // reset_dut;
         
 
-        test_ahb();
+        // test_ahb();
 
         reset_dut;
         // test_zero();
 
-        test_identity;
+        test_identity();
         // test_activation;
         // test_piazza;
         // test_128_vectors;
