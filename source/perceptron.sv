@@ -7,7 +7,7 @@ input logic[7:0] previous_sum,
 input logic[7:0] weight,
 input logic load,
 output logic[7:0] x_out,
-output logic[7:0] out,
+output logic[7:0] out,  
 input logic clk,
 input logic n_rst
 );
@@ -37,7 +37,7 @@ always_ff @(posedge clk, negedge n_rst)begin
 end
 
 always_comb begin 
-    if(load)begin 
+    if(!load)begin 
         n_out = var3;
     end else begin 
         n_out = out;

@@ -9,12 +9,6 @@ module systolic_top_level (
    
 );
 
-// input logic load,
-// input logic[63:0] inputs,
-// input logic load,
-// input logic clk,
-// input logic n_rst,
-// input logic enable
 logic[63:0] i1, i2;
 systolic_array s(.inputs(inputs), .outputs(i1), .*);
 generate

@@ -131,7 +131,10 @@ module systolic_integration #(
         .start_ready           (),
         .buffer_error_event
     );
-
+    systolic_top_level sa(.clk,.n_rst,.load(array_load), .bias(array_bias), .activation_mode(activation_mode[1:0]),
+     .inputs  (array_data),
+        .outputs (array_outputs)
+    );
     // =====================================================
     // AHB <-> data_buffer adapter
     // =====================================================

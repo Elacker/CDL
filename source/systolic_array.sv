@@ -86,12 +86,12 @@ module systolic_array (
   output logic [63:0] outputs
 );
   logic [7:0] weights[8][8];
-  logic [7:0] x_in[8];          // column 0 inputs
+  // logic [7:0] x_in[8];          // column 0 inputs
   logic [7:0] x_pass[8][9];       // horizontal: x_pass[r][c] feeds column c
-  logic [7:0] sum9][8];       // vertical: sum[r][c] feeds row r
+  logic [7:0] sum[9][8];       // vertical: sum[r][c] feeds row r
 
   // weight shift-in
-  always_ff @(posedge clk or negedge n_rst) begin
+  always_ff @(posedge clk, negedge n_rst) begin
     if (!n_rst) begin
       for (int i = 0; i < 8; i++) begin
             for (int j = 0; j < 8; j++) begin
@@ -112,8 +112,11 @@ module systolic_array (
     for (int i = 0; i < 8; i++) begin
     x_pass[i][0] = load ? 8'h00 : inputs[i*8 +: 8];
     end
-
-    for (genvar c = 0; c < 8; c++) begin : g_col
+  
+    
+  end
+  generate
+  for (genvar c = 0; c < 8; c++) begin : g_col
         assign sum[0][c] = 8'h00;
         for (genvar r = 0; r < 8; r++) begin : g_row
         perceptron pe (  .clk, .n_rst, .x(x_pass[r][c]), .x_out(x_pass[r][c+1]), .previous_sum(sum[r][c]), 
@@ -122,5 +125,5 @@ module systolic_array (
         end
         assign outputs[c*8 +: 8] = sum[8][c];
     end
-  end
+  endgenerate
 endmodule

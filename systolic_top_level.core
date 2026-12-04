@@ -8,7 +8,6 @@ filesets:
             - "source/systolic_top_level.sv"
         file_type: systemVerilogSource
         depend:
-            - "u337mg032:ece337:perceptron:1.0.0"
             - "u337mg032:ece337:bias_adder:1.0.0"
             - "u337mg032:ece337:activation:1.0.0"
             - "u337mg032:ece337:systolic_array:1.0.0"

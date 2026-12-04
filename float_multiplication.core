@@ -8,7 +8,6 @@ filesets:
             - "source/float_multiplication.sv"
         file_type: systemVerilogSource
         depend:
-            - "u337mg032:ece337:float_addition:1.0.0"
             - "u337mg032:ece337:float_addition_16:1.0.0"
             - "u337mg032:ece337:float_conversion:1.0.0"
     synth:

@@ -12,7 +12,9 @@ filesets:
             - "u337mg032:ece337:ahb_subordinate_acc:1.0.0"
             - "u337mg032:ece337:sram64:1.0.0"
             - "u337mg032:ece337:systolic_controller:1.0.0"
+            - "u337mg032:ece337:systolic_top_level:1.0.0"
             -  "u337mg032:ece337:data_buffer:1.0.0"
+         
     synth:
         depend:
             - "ece337:tech:AMI_05_LIB"
