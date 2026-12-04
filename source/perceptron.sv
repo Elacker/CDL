@@ -2,9 +2,11 @@
 
 module perceptron (
 input logic[7:0]  x,
+
 input logic[7:0] previous_sum,
 input logic[7:0] weight,
 input logic load,
+output logic[7:0] x_out,
 output logic[7:0] out,
 input logic clk,
 input logic n_rst
@@ -27,8 +29,10 @@ float_addition_16 a1(.in1(var1), .in2(previous_sum_16), .out(var2) );
 always_ff @(posedge clk, negedge n_rst)begin 
     if(!n_rst)begin 
         out <= 0 ;
+        x_out<=0;
     end else begin 
         out <= n_out;
+        x_out<= x;
     end
 end
 

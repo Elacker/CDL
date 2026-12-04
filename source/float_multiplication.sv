@@ -17,13 +17,13 @@ input logic[15:0] in1,
 input logic[15:0] in2,
 output logic[15:0] out
 ); 
-    // logic[63:0] s2, s3, s4;
-    logic[15:0]   si1, si2;
-    // logic[3:0] loc;
-    // logic[15:0] f1,  f2, fout;
+    // logic[4:0] mid_exponent;
+
+    logic[7:0] exp_sum;
     /* verilator lint_off UNUSEDSIGNAL */
     /* verilator lint_off UNDRIVEN */
-    float16 s1, s2, s3, s4, fout, f1, f2,si3;
+       logic [63:0] i1,prod,sig1, sig2;
+    float16  fout, f1, f2,si3; //f11,f22
     /* verilator lint_on UNUSEDSIGNAL */
     /* verilator lint_on UNDRIVEN */
     // logic[4:0] big_base, small_base, exp_adjust;
@@ -35,22 +35,17 @@ output logic[15:0] out
     // float_conversion fc1(.f16_in(fout), .f8_out(out));
     // float_conversion fc2(.f8_in(in2), .f16_out(f2));
     /* verilator lint_on PINMISSING */
-    // float_addition_16 add1(s1,  s21, si1);
-    // float_addition_16 add2(si1, s31,  si2);
-    // float_addition_16 add3(si2, s41,  si3);
-    // first_one fo1(s4, loc);
      
-    float_addition_16 add1(s1,  s2, si1);
-    float_addition_16 add2(si1, s3,  si2);
-    float_addition_16 add3(si2, s4,  si3);
+    // float_addition_16 add1(s1,  s2, si1);
+    // float_addition_16 add2(si1, s3,  si2);
+    // float_addition_16 add3(si2, s4,  si3);
     
     always_comb begin 
          fout=0;
-         s1= 0;
-         s2 =0;
-         s3=0;
-         s4=0;
-
+        sig1=0;
+        sig2=0;
+        prod=0;
+        exp_sum =0;
     // handle edge cases (maybe think if 0 works in every scenario)
         if(f1.exponent == 5'b11111 || f2.exponent== 5'b11111) begin
             fout.exponent = 5'b11111;
@@ -65,81 +60,48 @@ output logic[15:0] out
         end
         
         else begin 
-            s1.sign_bit = 0;
-            s1.mantissa=0;
-            s1.exponent=0;
-
-            s2.sign_bit = 0;
-            s2.exponent = 0;
-            s2.mantissa = 0;
-
-            s3.sign_bit =0;
-            s3.exponent  =0;
-            s3.mantissa =0;
-
-            s4.sign_bit =0;
-            s4.exponent  =0;
-            s4.mantissa =0;
-
-            s1.exponent= f1.exponent  + f2.exponent; //exp1*exp2, no mantissa because both are exponentsa and mean 0
-            // s2 = f1.mantissa << f2.exp; //m1*exp2
-            s3.exponent = f1.exponent;
-            // if(f1.exponent > f2.exponent)begin
-             s3.mantissa= f2.mantissa;
-             s2.mantissa  =f1.mantissa;
-            // // end else begin
-            //  s3.mantissa= f2.mantissa;
-            //  s2.mantissa  f1.mantissa>> (f1.exponent-f2.exponent);
-            // end
-            
-            // f1.mantissa << f1.exp; //m2*exp1
-
-            s2.mantissa = f1.mantissa;
-            s2.exponent =  f2.exponent+(f1.exponent-1);
-
-            s3.mantissa = f2.mantissa;
-            s3.exponent =  f1.exponent+(f2.exponent-1);
-
-            s4.exponent = f2.exponent +f1.exponent;
-            // s4.mantissa
-            // ////(exp1 + mantissa1)*(exp2 +mantissa2)
-            // //exp1*exp2  + mantissa1*exp2+mantissa2*exp1+m1*2
             
 
-            fout.mantissa = si3.mantissa;
-            fout.exponent = si3.exponent;
-            fout.sign_bit = f1.sign_bit^f2.sign_bit;
-            // if(f1.exponent > f2.exponent) begin 
-            //     s2 = s2 << (f1.exp-f2.exp);//convert mantissa to lower float's exponent base
-            //     big_base= f1.exp;
-            //     small_base =  f2.exp;
-            //     s4 = f1.mantissa * (f2.mantissa << (f2.exp-f1.exp)); //mantissa *mantissa
-            // end
-            // else begin 
-            //     s3 = s3 << (f2.exp-f1.exp);//convert mantissa to lower float's exponent base
-            //     big_base  = f2.exp;
-            //     small_base = f1.exp;
-            //     s4 = f1.mantissa *(f2.mantissa << (f2.exp -f1.exp)); //mantisssa *mantissa
+            sig1 = 64'({(f1.exponent != 0), f1.mantissa});
+            sig2 = 64'({(f2.exponent != 0), f2.mantissa});
+            prod = sig1 * sig2;
+            exp_sum = 8'(f1.exponent) + 8'(f2.exponent) - 8'd15;
 
-            // end
-            // // convert to exp1*exp2 basis
-            // s21 = 
-            // // convert to exp1*exp2 basis
-            // total_sum = si3>> (2*small_base +big_base);
-            // // find first instance where a one happens (look at first_one)
-            //  out =0;
-            //  loc =0;
-            // for(int i = 0; i <15;i++)begin 
-            //     if(s4[i] ==1) begin 
-            //         loc= i;
-            //     end
-            // end
-            // if (loc > 10) begin  //10 is # of mantissa bits
-            //     exp_adjust= loc - 10;
-            // end
-            // out.exponent =  s1 +exp_adjust;
-            // out.mantissa  = total_sum >>exp_adjust;
-            // out.sign_bit  = ~(f1.sign_bit^f2.sign_bit);
+            if (prod[21]) begin            // product >= 2.0
+                fout.mantissa = prod[20:11];
+                exp_sum = exp_sum + 8'd1;
+            end else begin
+                fout.mantissa = prod[19:10];
+            end
+            fout.exponent = exp_sum[4:0];  // plus overflow/underflow checks
+            fout.sign_bit = f1.sign_bit ^ f2.sign_bit;
+
+
+
+
+
+                // i1 = f11.mantissa << (f11.exponent-f22.exponent);
+                // i1 =   i1*f22.mantissa;
+
+
+                // // find location of the first exponent
+                // for(int i = 0; i <64;i++)begin 
+                //     if(i1[i] ==1) begin 
+                //         mid_exponent= i;
+                //     end
+                // end
+
+                // s4.exponent = f22.exponent+ (mid_exponent -5'd10);
+
+                // if (f22.exponent > s4.exponent)begin
+                //      s4.mantissa = 10'(i1 >> ( s4.exponent-f22.exponent));
+                // end else begin
+                //      s4.exponent = 10'(i1 << (f22.exponent -s4.exponent));
+                // end
+            
+
+            
+
         end
     end
 

@@ -1,7 +1,23 @@
 `timescale 1ns / 10ps
 /* verilator coverage_off */
 
-module tb_float_multiplication ();
+
+typedef struct packed{
+    logic[9:0] mantissa;
+    logic[4:0] exponent;
+    logic sign_bit;
+
+}float_16;
+typedef struct packed {
+    logic[2:0] mantissa;
+    logic[3:0] exponent;
+    logic sign_bit;
+
+}float_8;
+ 
+
+module tb_float_multiplication
+();
 
     localparam CLK_PERIOD = 20ns;
 
@@ -28,69 +44,106 @@ module tb_float_multiplication ();
     endtask
 
 
-    // bus model tasks
-    task reset_model;
-    begin
-        model_reset = 1'b1;
-        #(0.1);
-        model_reset = 1'b0;
-    end
-    endtask
-    
-    task enqueue_transaction;
-        input logic for_dut;
-        input logic write_mode;
-        input logic [3:0] address;
-        input logic [15:0] data;
-        input logic expected_error;
-        input logic size;
-    begin
-        // Make sure enqueue flag is low (will need a 0->1 pulse later)
-        enqueue_transaction_en = 1'b0;
-        #(0.1ns);
-    
-        // Setup info about transaction
-        transaction_fake  = ~for_dut;
-        transaction_write = write_mode;
-        transaction_addr  = address;
-        transaction_data  = data;
-        transaction_error = expected_error;
-        transaction_size  = {2'b00,size};
-    
-        // Pulse the enqueue flag
-        enqueue_transaction_en = 1'b1;
-        #(0.1ns);
-        enqueue_transaction_en = 1'b0;
-    end
-    endtask
-    
-    task execute_transactions;
-        input integer num_transactions;
-        integer wait_var;
-    begin
-        // Activate the bus model
-        enable_transactions = 1'b1;
-        @(posedge clk);
-    
-        // Process the transactions (all but last one overlap 1 out of 2 cycles
-        for(wait_var = 0; wait_var < num_transactions; wait_var++) begin
-            @(posedge clk);
-        end
-    
-        // Run out the last one (currently in data phase)
-        @(posedge clk);
-    
-        // Turn off the bus model
-        @(negedge clk);
-        enable_transactions = 1'b0;
-    end
-    endtask
-
+   
+    float_16 in1, in2;
+    float_16 out1;
+    float_multiplication fa1(.in1(in1), .in2(in2), .out(out1));
     initial begin
+        in1.exponent  = 0;
+        in1.mantissa = 0;
+        in1.sign_bit = 0;
+        in2.exponent  = 0;
+        in2.mantissa = 0;
+        in2.sign_bit = 0;
+        
+        // 2*2=4, exponent=2
+        in1.exponent  = 1;
+        in1.mantissa = 0;
+        in1.sign_bit = 0;
+        in2.exponent  = 1;
+        in2.mantissa = 0;
+        in2.sign_bit = 0;
+        #10ns;
+
+        // 
+         in1.exponent  =0;
+        in1.mantissa = 10'd512;
+        in1.sign_bit = 0;
+        in2.exponent  = 0;
+        in2.mantissa = 10'd510;
+        in2.sign_bit = 0;
+        // output should be 
+        #10ns;
+
+        // 1.1+1.4= 2.5
+         in1.exponent  =0;
+        in1.mantissa = 10'd410;
+        in1.sign_bit = 0;
+        in2.exponent  = 0;
+        in2.mantissa = 10'd102;
+        in2.sign_bit = 0;
+        #10ns;
+        // 2.4+2.6 = 5
+        in1.exponent  =1;
+        in1.mantissa = 10'd204;
+        in1.sign_bit = 0;
+        in2.exponent  = 1;
+        in2.mantissa = 10'd307;
+        in2.sign_bit = 0;
+        #10ns;
+        // 2.4-2.6 = 0.2
+        in2.exponent  = 1;
+        in2.mantissa = 10'd307;
+        in2.sign_bit = 1;
+
+        #10ns;
+
+        // 5.1-2.6 = 2.5
+        in1.exponent  = 2;
+        in2.mantissa = 10'd282;
+        in2.sign_bit = 0;
+        #10ns;
+          // 2.4+2.6 = 5
+        in1.exponent  =1;
+        in1.mantissa = 10'd204;
+        in1.sign_bit = 0;
+        in2.exponent  = 1;
+        in2.mantissa = 10'd307;
+        in2.sign_bit = 0;
+        #10ns;
+
+          // 10.1-10.2 = -0.1
+         in1.exponent  =3;
+        in1.mantissa = 10'd269;
+        in1.sign_bit = 0;
+
+        in2.exponent  =3;
+        in2.mantissa = 10'd282;
+        in2.sign_bit = 1;
+
+        #10ns;
+         // 5.1-10.2 = -5.1
+        in1.exponent  =2;
+        in1.mantissa = 10'd283;
+        in1.sign_bit = 0;
+        // 
+        in2.exponent  = 3;
+        in2.mantissa = 10'd282; //5.1
+        in2.sign_bit = 1;
+        #10ns;
+
+         // 15-17
+        in1.exponent  =3;
+        in1.mantissa = 10'd896;
+        in1.sign_bit = 0;
+        // 
+        in2.exponent  = 4;
+        // in2.mantissa = 10'd64; //5.1
+        in2.mantissa = 10'd65; //5.1
+        in2.sign_bit = 1;
+        #10ns;
 
         
-
- 
         $finish;
     end
 endmodule

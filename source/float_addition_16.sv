@@ -1,16 +1,3 @@
-// typedef struct packed {
- 
-//     logic[9:0] mantissa;
-//     logic[4:0] exponent;
-//     logic sign_bit;
-
-// }float16;
-// typedef struct packed{
-//     logic[2:0] mantissa;
-//     logic[3:0] exponent;
-//     logic sign_bit;
-
-// }float8;
 
 module float_addition_16
   import float_pkg::*;(
@@ -162,7 +149,7 @@ always_comb begin
                     // mid_exponent
                     // when I carry it down the decimal system will look like this:
                     // THIS IS WRONG
-                    for(int i = 0; i <16;i++)begin 
+                    for(int i = 0; i <32;i++)begin 
                         if(mid_calculation_1[i] ==1) begin 
                             mid_exponent= i;
                         end
@@ -247,7 +234,7 @@ always_comb begin
                     // mid_exponent
                     // when I carry it down the decimal system will look like this:
                     // THIS IS WRONG
-                    for(int i = 0; i <16;i++)begin 
+                    for(int i = 0; i <32;i++)begin 
                         if(mid_calculation_1[i] ==1) begin 
                             mid_exponent= i;
                         end
@@ -290,21 +277,3 @@ always_comb begin
 end
 
 endmodule
-
-
-// module first_one(
-// input logic [15:0] in,
-// output logic[3:0] out
-// );
-// always_comb begin 
-//     out =0;
-//     for(int i = 0; i <15;i++)begin 
-//         if(in[i] ==1) begin 
-//             out= i;
-//         end
-//     end
-// end
-
-
-
-// endmodule
